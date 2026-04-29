@@ -67,10 +67,10 @@ module "rds_postgresql" {
   ]
 
   parameters = [
-    { name = "log_connections",             value = "1" },
-    { name = "log_disconnections",          value = "1" },
-    { name = "log_min_duration_statement",  value = "1000" },
-    { name = "shared_preload_libraries",    value = "pg_stat_statements", apply_method = "pending-reboot" }
+    { name = "log_connections", value = "1" },
+    { name = "log_disconnections", value = "1" },
+    { name = "log_min_duration_statement", value = "1000" },
+    { name = "shared_preload_libraries", value = "pg_stat_statements", apply_method = "pending-reboot" }
   ]
 
   backup_retention_period = 14
@@ -84,10 +84,10 @@ module "rds_postgresql" {
   performance_insights_retention_period = 7
   enabled_cloudwatch_logs_exports       = ["postgresql", "upgrade"]
 
-  create_cloudwatch_alarms        = true
-  alarm_cpu_threshold             = 80
-  alarm_free_storage_threshold    = 10737418240
-  alarm_db_connections_threshold  = 300
+  create_cloudwatch_alarms       = true
+  alarm_cpu_threshold            = 80
+  alarm_free_storage_threshold   = 10737418240
+  alarm_db_connections_threshold = 300
 
   deletion_protection = true
   tags                = local.tags
@@ -107,7 +107,7 @@ module "rds_postgresql_replica" {
   family         = "postgres15"
   instance_class = "db.r7g.large"
 
-  # Storage inherits from source — still set storage_type
+  # Storage inherits from source - still set storage_type
   storage_type      = "gp3"
   storage_encrypted = true
 
@@ -119,8 +119,8 @@ module "rds_postgresql_replica" {
   create_db_subnet_group = false
   db_subnet_group_name   = module.rds_postgresql.db_subnet_group_id
 
-  vpc_id                = data.aws_vpc.selected.id
-  create_security_group = false
+  vpc_id                 = data.aws_vpc.selected.id
+  create_security_group  = false
   vpc_security_group_ids = [module.rds_postgresql.security_group_id]
 
   # No backups on replica

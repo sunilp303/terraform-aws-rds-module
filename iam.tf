@@ -1,5 +1,5 @@
 ##############################################################
-# IAM — Enhanced Monitoring Role
+# IAM - Enhanced Monitoring Role
 ##############################################################
 data "aws_iam_policy_document" "rds_assume_role" {
   count = var.create_monitoring_role ? 1 : 0
@@ -32,7 +32,7 @@ resource "aws_iam_role_policy_attachment" "rds_enhanced_monitoring" {
 }
 
 ##############################################################
-# IAM — RDS Authentication Policy (optional)
+# IAM - RDS Authentication Policy (optional)
 ##############################################################
 data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
@@ -47,10 +47,10 @@ resource "aws_iam_policy" "rds_iam_auth" {
     Version = "2012-10-17"
     Statement = [
       {
-        Effect   = "Allow"
-        Action   = ["rds-db:connect"]
+        Effect = "Allow"
+        Action = ["rds-db:connect"]
         Resource = [
-          "arn:aws:rds-db:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:dbuser:*/${var.iam_auth_db_user}"
+          "arn:aws:rds-db:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:dbuser:*/${var.iam_auth_db_user}"
         ]
       }
     ]

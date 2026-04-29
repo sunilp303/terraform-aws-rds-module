@@ -2,22 +2,22 @@
 # Local values
 ##############################################################
 locals {
-  is_aurora   = can(regex("^aurora", var.engine))
-  is_replica  = var.replicate_source_db != null
-  port        = var.port != null ? var.port : local.default_port
+  is_aurora  = can(regex("^aurora", var.engine))
+  is_replica = var.replicate_source_db != null
+  port       = var.port != null ? var.port : local.default_port
   default_port = lookup({
-    "mysql"         = 3306
-    "mariadb"       = 3306
-    "aurora"        = 3306
-    "aurora-mysql"  = 3306
-    "postgres"      = 5432
+    "mysql"             = 3306
+    "mariadb"           = 3306
+    "aurora"            = 3306
+    "aurora-mysql"      = 3306
+    "postgres"          = 5432
     "aurora-postgresql" = 5432
-    "oracle-ee"     = 1521
-    "oracle-se2"    = 1521
-    "sqlserver-ex"  = 1433
-    "sqlserver-web" = 1433
-    "sqlserver-se"  = 1433
-    "sqlserver-ee"  = 1433
+    "oracle-ee"         = 1521
+    "oracle-se2"        = 1521
+    "sqlserver-ex"      = 1433
+    "sqlserver-web"     = 1433
+    "sqlserver-se"      = 1433
+    "sqlserver-ee"      = 1433
   }, var.engine, 5432)
 }
 
@@ -136,7 +136,7 @@ resource "aws_db_instance" "this" {
   port                        = local.port
 
   # Network
-  db_subnet_group_name   = var.create_db_subnet_group ? aws_db_subnet_group.this[0].name : var.db_subnet_group_name
+  db_subnet_group_name = var.create_db_subnet_group ? aws_db_subnet_group.this[0].name : var.db_subnet_group_name
   vpc_security_group_ids = concat(
     var.create_security_group ? [aws_security_group.this[0].id] : [],
     var.vpc_security_group_ids
@@ -184,10 +184,10 @@ resource "aws_db_instance" "this" {
   snapshot_identifier = var.snapshot_identifier
 
   # Miscellaneous
-  ca_cert_identifier        = var.ca_cert_identifier
-  character_set_name        = var.character_set_name
-  license_model             = var.license_model
-  timezone                  = var.timezone
+  ca_cert_identifier                  = var.ca_cert_identifier
+  character_set_name                  = var.character_set_name
+  license_model                       = var.license_model
+  timezone                            = var.timezone
   iam_database_authentication_enabled = var.iam_database_authentication_enabled
 
   tags = merge(var.tags, { Name = var.identifier })
@@ -260,19 +260,19 @@ resource "aws_db_parameter_group" "aurora_instance" {
 resource "aws_rds_cluster" "this" {
   count = var.create_db_instance && local.is_aurora ? 1 : 0
 
-  cluster_identifier     = var.identifier
-  engine                 = var.engine
-  engine_version         = var.engine_version
-  engine_mode            = var.engine_mode
-  port                   = local.port
-  database_name          = var.db_name
-  master_username        = var.username
+  cluster_identifier = var.identifier
+  engine             = var.engine
+  engine_version     = var.engine_version
+  engine_mode        = var.engine_mode
+  port               = local.port
+  database_name      = var.db_name
+  master_username    = var.username
   master_password = var.manage_master_user_password ? null : (
     var.create_random_password ? random_password.master[0].result : var.password
   )
   manage_master_user_password = var.manage_master_user_password
 
-  db_subnet_group_name   = var.create_db_subnet_group ? aws_db_subnet_group.this[0].name : var.db_subnet_group_name
+  db_subnet_group_name = var.create_db_subnet_group ? aws_db_subnet_group.this[0].name : var.db_subnet_group_name
   vpc_security_group_ids = concat(
     var.create_security_group ? [aws_security_group.this[0].id] : [],
     var.vpc_security_group_ids
@@ -280,12 +280,12 @@ resource "aws_rds_cluster" "this" {
 
   db_cluster_parameter_group_name = var.create_db_parameter_group ? aws_rds_cluster_parameter_group.this[0].name : var.cluster_parameter_group_name
 
-  availability_zones             = var.availability_zones
-  storage_encrypted              = var.storage_encrypted
-  kms_key_id                     = var.kms_key_id
-  storage_type                   = var.aurora_storage_type
-  allocated_storage              = var.engine_mode == "provisioned" ? null : var.allocated_storage
-  iops                           = var.iops
+  availability_zones = var.availability_zones
+  storage_encrypted  = var.storage_encrypted
+  kms_key_id         = var.kms_key_id
+  storage_type       = var.aurora_storage_type
+  allocated_storage  = var.engine_mode == "provisioned" ? null : var.allocated_storage
+  iops               = var.iops
 
   backup_retention_period      = var.backup_retention_period
   preferred_backup_window      = var.backup_window
@@ -298,10 +298,10 @@ resource "aws_rds_cluster" "this" {
 
   enabled_cloudwatch_logs_exports = var.enabled_cloudwatch_logs_exports
 
-  deletion_protection          = var.deletion_protection
-  allow_major_version_upgrade  = var.allow_major_version_upgrade
+  deletion_protection                 = var.deletion_protection
+  allow_major_version_upgrade         = var.allow_major_version_upgrade
   iam_database_authentication_enabled = var.iam_database_authentication_enabled
-  iam_roles                    = var.iam_roles
+  iam_roles                           = var.iam_roles
 
   dynamic "serverlessv2_scaling_configuration" {
     for_each = var.serverlessv2_scaling_configuration != null ? [var.serverlessv2_scaling_configuration] : []
@@ -365,7 +365,7 @@ resource "aws_rds_cluster_instance" "this" {
 }
 
 ##############################################################
-# Secrets Manager — store master password
+# Secrets Manager - store master password
 ##############################################################
 resource "aws_secretsmanager_secret" "master_password" {
   count = var.create_random_password && var.store_password_in_secrets_manager ? 1 : 0
@@ -409,9 +409,10 @@ resource "aws_cloudwatch_metric_alarm" "cpu" {
   alarm_actions       = var.alarm_actions
   ok_actions          = var.ok_actions
 
-  dimensions = {
-    DBInstanceIdentifier = local.is_aurora ? null : var.identifier
-    DBClusterIdentifier  = local.is_aurora ? var.identifier : null
+  dimensions = local.is_aurora ? {
+    DBClusterIdentifier = var.identifier
+    } : {
+    DBInstanceIdentifier = var.identifier
   }
 
   tags = merge(var.tags, { Name = "${var.identifier}-cpu-alarm" })
@@ -454,9 +455,10 @@ resource "aws_cloudwatch_metric_alarm" "freeable_memory" {
   alarm_actions       = var.alarm_actions
   ok_actions          = var.ok_actions
 
-  dimensions = {
-    DBInstanceIdentifier = local.is_aurora ? null : var.identifier
-    DBClusterIdentifier  = local.is_aurora ? var.identifier : null
+  dimensions = local.is_aurora ? {
+    DBClusterIdentifier = var.identifier
+    } : {
+    DBInstanceIdentifier = var.identifier
   }
 
   tags = merge(var.tags, { Name = "${var.identifier}-memory-alarm" })
@@ -477,9 +479,10 @@ resource "aws_cloudwatch_metric_alarm" "database_connections" {
   alarm_actions       = var.alarm_actions
   ok_actions          = var.ok_actions
 
-  dimensions = {
-    DBInstanceIdentifier = local.is_aurora ? null : var.identifier
-    DBClusterIdentifier  = local.is_aurora ? var.identifier : null
+  dimensions = local.is_aurora ? {
+    DBClusterIdentifier = var.identifier
+    } : {
+    DBInstanceIdentifier = var.identifier
   }
 
   tags = merge(var.tags, { Name = "${var.identifier}-connections-alarm" })

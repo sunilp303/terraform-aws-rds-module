@@ -43,7 +43,7 @@ module "rds_mysql" {
   instance_class = "db.r7g.large"
   multi_az       = true
 
-  # Storage — gp3 with provisioned IOPS
+  # Storage - gp3 with provisioned IOPS
   allocated_storage     = 100
   max_allocated_storage = 500
   storage_type          = "gp3"
@@ -74,8 +74,8 @@ module "rds_mysql" {
 
   # Parameters
   parameters = [
-    { name = "slow_query_log",     value = "1" },
-    { name = "long_query_time",    value = "2" },
+    { name = "slow_query_log", value = "1" },
+    { name = "long_query_time", value = "2" },
     { name = "innodb_buffer_pool_size", value = "{DBInstanceClassMemory*3/4}", apply_method = "pending-reboot" }
   ]
 
