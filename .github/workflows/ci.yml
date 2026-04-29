@@ -1,0 +1,56 @@
+name: Terraform CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate & Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~> 1.7"
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Init (root)
+        run: terraform init -backend=false
+
+      - name: Terraform Validate (root)
+        run: terraform validate
+
+      - name: Terraform Init + Validate (aurora-postgresql)
+        working-directory: examples/aurora-postgresql
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+      - name: Terraform Init + Validate (rds-mysql)
+        working-directory: examples/rds-mysql
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+      - name: Terraform Init + Validate (rds-postgresql)
+        working-directory: examples/rds-postgresql
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: latest
+
+      - name: Run TFLint
+        run: tflint --recursive
