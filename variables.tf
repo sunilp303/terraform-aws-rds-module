@@ -328,6 +328,12 @@ variable "db_option_group_name" {
   default     = null
 }
 
+variable "option_group_name" {
+  description = "Existing DB option group name"
+  type        = string
+  default     = null
+}
+
 variable "options" {
   description = "List of DB option group options"
   type        = any

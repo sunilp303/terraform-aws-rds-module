@@ -2,6 +2,17 @@
 # Example: Aurora PostgreSQL Cluster (Serverless v2)
 ##############################################################
 
+terraform {
+  required_version = ">= 1.3.0"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = ">= 5.0"
+    }
+  }
+}
+
 provider "aws" {
   region = "us-east-1"
 }
@@ -57,12 +68,12 @@ module "aurora_postgresql" {
   # Cluster instances: 1 writer + 1 reader in different AZs
   cluster_instances = {
     "writer" = {
-      promotion_tier     = 0
-      availability_zone  = "${local.region}a"
+      promotion_tier    = 0
+      availability_zone = "${local.region}a"
     }
     "reader-1" = {
-      promotion_tier     = 1
-      availability_zone  = "${local.region}b"
+      promotion_tier    = 1
+      availability_zone = "${local.region}b"
     }
   }
 
@@ -106,7 +117,7 @@ module "aurora_postgresql" {
 
   # Parameters
   parameters = [
-    { name = "log_connections",  value = "1" },
+    { name = "log_connections", value = "1" },
     { name = "log_disconnections", value = "1" },
     { name = "log_min_duration_statement", value = "1000" }
   ]
